@@ -496,6 +496,7 @@
       .btn-watch:hover { background: var(--accent); color: #fff; }
 
       .projects-more { display: flex; justify-content: center; margin-top: 48px; }
+      .projects-more[hidden] { display: none; }
       .projects-more .btn { min-width: min(320px, 100%); justify-content: center; }
 
       /* ============ HABILIDADES ============ */
@@ -1061,7 +1062,10 @@
           <!-- Os cards são gerados automaticamente a partir da lista PROJETOS no script, no fim da página. -->
           <div class="projects-grid" id="projectsGrid"></div>
 
-          <div class="projects-more reveal">
+          <!-- Botão "Ver mais projetos" oculto temporariamente a pedido do Adryann (2026-12-22).
+               Para reativar, basta remover o atributo hidden abaixo: os cards extras
+               continuam na lista PROJETOS e a lógica de expandir segue intacta. -->
+          <div class="projects-more reveal" hidden>
             <button class="btn" id="moreProjectsBtn" aria-expanded="false" aria-controls="projectsGrid">
               <span id="moreProjectsLabel">Ver mais projetos</span>
               <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 12h16m-6-6 6 6-6 6"/></svg>
