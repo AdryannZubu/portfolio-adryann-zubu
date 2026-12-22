@@ -607,6 +607,36 @@
         transform: translateY(-4px);
       }
       .contact-icon-link:active { transform: translateY(-1px); }
+      /* Aviso discreto ao copiar o e-mail, na estética do site */
+      .email-copied {
+        position: fixed;
+        left: 50%;
+        bottom: calc(28px + max(env(safe-area-inset-bottom, 0px), var(--bottom-padding, 0px)));
+        z-index: 120;
+        transform: translate(-50%, 12px);
+        padding: 12px 22px;
+        border: 1px solid var(--accent);
+        background: var(--bg-raise);
+        color: var(--text);
+        font-family: var(--font-body);
+        font-size: 0.85rem;
+        font-weight: 600;
+        letter-spacing: 0.08em;
+        text-transform: uppercase;
+        white-space: nowrap;
+        opacity: 0;
+        visibility: hidden;
+        pointer-events: none;
+        transition: opacity 0.3s ease, transform 0.3s ease, visibility 0.3s ease;
+      }
+      .email-copied.show {
+        opacity: 1;
+        visibility: visible;
+        transform: translate(-50%, 0);
+      }
+      @media (prefers-reduced-motion: reduce) {
+        .email-copied { transition: none; }
+      }
 
       /* ============ FOOTER ============ */
       footer {
@@ -981,6 +1011,7 @@
 
           <!-- Só os símbolos, clicáveis: gerados a partir do objeto CONTATO no script, no fim da página. -->
           <div class="contact-icons reveal" id="contactIcons"></div>
+          <div class="email-copied" id="emailCopied" role="status" aria-live="polite">E-mail copiado</div>
         </div>
       </section>
     </main>
@@ -1280,8 +1311,46 @@
         var li = (CONTATO.linkedin || "").trim();
         if (li) items.push({ key: "linkedin", href: li, aria: "LinkedIn de Adryann Zubu (abre em nova aba)" });
         var em = (CONTATO.email || "").trim();
-        if (em) items.push({ key: "email", href: "mailto:" + em, aria: "Enviar e-mail para Adryann Zubu" });
+        /* Gmail em nova aba em vez de mailto:, que não abre nada sem
+           app de e-mail padrão configurado no aparelho */
+        if (em) items.push({
+          key: "email",
+          href: "https://mail.google.com/mail/?view=cm&fs=1&to=" + em,
+          copy: em,
+          aria: "Enviar e-mail para Adryann Zubu pelo Gmail (abre em nova aba e copia o endereço)"
+        });
         return items;
+      }
+
+      /* Copia o endereço e mostra o aviso "E-mail copiado" */
+      var emailCopied = document.getElementById("emailCopied");
+      var emailCopiedTimer = null;
+      function showEmailCopied() {
+        emailCopied.classList.add("show");
+        clearTimeout(emailCopiedTimer);
+        emailCopiedTimer = setTimeout(function () {
+          emailCopied.classList.remove("show");
+        }, 2600);
+      }
+      function copyEmail(text) {
+        function fallback() {
+          var ta = document.createElement("textarea");
+          ta.value = text;
+          ta.setAttribute("readonly", "");
+          ta.style.position = "fixed";
+          ta.style.opacity = "0";
+          document.body.appendChild(ta);
+          ta.select();
+          var ok = false;
+          try { ok = document.execCommand("copy"); } catch (e) { ok = false; }
+          document.body.removeChild(ta);
+          if (ok) showEmailCopied();
+        }
+        if (navigator.clipboard && navigator.clipboard.writeText) {
+          navigator.clipboard.writeText(text).then(showEmailCopied, fallback);
+        } else {
+          fallback();
+        }
       }
 
       var contactIcons = document.getElementById("contactIcons");
@@ -1291,8 +1360,11 @@
         el.href = it.href;
         if (/^https?:/.test(it.href)) { el.target = "_blank"; el.rel = "noopener"; }
         el.setAttribute("aria-label", it.aria);
-        el.title = it.aria.replace(/ \(abre em nova aba\)$/, "");
+        el.title = it.aria.replace(/ \(abre.*\)$/, "");
         el.innerHTML = CONTACT_ICONS[it.key];
+        if (it.copy) {
+          el.addEventListener("click", function () { copyEmail(it.copy); });
+        }
         contactIcons.appendChild(el);
       });
 
