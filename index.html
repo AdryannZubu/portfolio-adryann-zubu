@@ -381,8 +381,9 @@
         border-color: #4a423c;
         transform: translateY(-4px);
       }
-      .project-card.extra { display: none; }
-      .projects-grid.expanded .project-card.extra { display: flex; }
+      /* Cards além dos seis primeiros nunca aparecem enquanto o botão
+         "Ver mais projetos" estiver removido (ver nota na seção Projetos). */
+      .project-card.extra { display: none !important; }
 
       .thumb {
         position: relative;
@@ -495,9 +496,10 @@
       .btn-watch svg { width: 11px; height: 11px; fill: currentColor; }
       .btn-watch:hover { background: var(--accent); color: #fff; }
 
-      .projects-more { display: flex; justify-content: center; margin-top: 48px; }
-      .projects-more[hidden] { display: none; }
-      .projects-more .btn { min-width: min(320px, 100%); justify-content: center; }
+      /* Botão "Ver mais projetos" removido temporariamente a pedido do
+         Adryann (2026-12-22): o elemento nem existe no HTML abaixo.
+         Esta regra é só uma trava extra caso o bloco volte sem querer. */
+      .projects-more { display: none !important; }
 
       /* ============ HABILIDADES ============ */
       .skills-grid {
@@ -1062,15 +1064,12 @@
           <!-- Os cards são gerados automaticamente a partir da lista PROJETOS no script, no fim da página. -->
           <div class="projects-grid" id="projectsGrid"></div>
 
-          <!-- Botão "Ver mais projetos" oculto temporariamente a pedido do Adryann (2026-12-22).
-               Para reativar, basta remover o atributo hidden abaixo: os cards extras
-               continuam na lista PROJETOS e a lógica de expandir segue intacta. -->
-          <div class="projects-more reveal" hidden>
-            <button class="btn" id="moreProjectsBtn" aria-expanded="false" aria-controls="projectsGrid">
-              <span id="moreProjectsLabel">Ver mais projetos</span>
-              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 12h16m-6-6 6 6-6 6"/></svg>
-            </button>
-          </div>
+          <!-- Botão "Ver mais projetos" REMOVIDO temporariamente a pedido do
+               Adryann (2026-12-22): só os seis projetos reais aparecem.
+               Para reativar um dia: recolocar aqui o bloco
+               <div class="projects-more"><button class="btn" id="moreProjectsBtn">…</button></div>,
+               restaurar o CSS .projects-more, o JS de expandir no fim da
+               página e tirar o corte PROJETOS.slice(0, VISIBLE_COUNT). -->
         </div>
       </section>
 
@@ -1268,7 +1267,9 @@
           video: "https://drive.google.com/file/d/1h2AdKSRhHqzExj423TcBY8jOCX6MFyQI/view?usp=sharing",
           formato: "horizontal"
         },
-        /* Os três próximos aparecem ao clicar em "Ver mais projetos": */
+        /* Placeholders guardados para o futuro: NÃO aparecem na página
+           enquanto o botão "Ver mais projetos" estiver removido — só os
+           seis projetos acima são renderizados (ver slice mais abaixo). */
         { titulo: "", cliente: "", categoria: "", funcao: "", ano: "", thumb: "", video: "" },
         { titulo: "", cliente: "", categoria: "", funcao: "", ano: "", thumb: "", video: "" },
         { titulo: "", cliente: "", categoria: "", funcao: "", ano: "", thumb: "", video: "" }
@@ -1348,21 +1349,13 @@
         return card;
       }
 
-      PROJETOS.forEach(function (p, i) { grid.appendChild(projectCard(p, i)); });
-
-      /* Ver mais / ver menos */
-      var moreBtn = document.getElementById("moreProjectsBtn");
-      var moreLabel = document.getElementById("moreProjectsLabel");
-      if (PROJETOS.length <= VISIBLE_COUNT) {
-        moreBtn.closest(".projects-more").style.display = "none";
-      }
-      moreBtn.addEventListener("click", function () {
-        var expanded = grid.classList.toggle("expanded");
-        moreBtn.setAttribute("aria-expanded", String(expanded));
-        moreLabel.textContent = expanded ? "Ver menos projetos" : "Ver mais projetos";
-        grid.querySelectorAll(".project-card.extra").forEach(function (c) {
-          if (expanded) c.classList.add("in");
-        });
+      /* Só os seis primeiros projetos entram na página: o botão
+         "Ver mais projetos" foi removido temporariamente (2026-12-22),
+         então os placeholders do fim da lista nem são renderizados.
+         Para mostrar mais projetos um dia, reativar o botão (ver nota
+         na seção Projetos) e tirar este corte. */
+      PROJETOS.slice(0, VISIBLE_COUNT).forEach(function (p, i) {
+        grid.appendChild(projectCard(p, i));
       });
 
       /* ============================ MODAL DE VÍDEO ============================ */
